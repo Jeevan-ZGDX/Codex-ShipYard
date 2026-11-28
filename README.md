@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Tamil Digital Khata
 
 Offline-first, Tamil-first digital credit ledger for Kirana and general-store owners.
@@ -32,3 +33,6 @@ The API currently uses an in-memory development store. PostgreSQL/SQLAlchemy/Ale
 3. Start Expo with `npm start`, then open it in Expo Go or run `npm run android` / `npm run ios`.
 
 The mobile app mirrors the web demo data and stores changes in AsyncStorage. It is currently a development/demo client; production authentication and persistent backend storage are not yet included.
+=======
+# Codex-ShipYard
+>>>>>>> 404a6d3e3c631da1832f7a7dcd8e3cc088c35c25
