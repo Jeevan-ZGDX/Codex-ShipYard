@@ -5,10 +5,11 @@ const STORE = "11111111-1111-4111-8111-111111111111";
 
 export async function syncPendingEvents() {
   const pending = await db.outbox.toArray();
+  const ledgerPending = pending.filter((item) => item.eventType !== "inventory");
   let synced = 0;
   let failed = 0;
-  if (pending.length) {
-    const events = await Promise.all(pending.map((item) => db.ledgerTransactions.get(item.eventId)));
+  if (ledgerPending.length) {
+    const events = await Promise.all(ledgerPending.map((item) => db.ledgerTransactions.get(item.eventId)));
     const presentEvents = events.filter((event): event is NonNullable<typeof event> => Boolean(event));
     const payload = presentEvents.map((event) => ({ ...event, store_id: event.storeId, customer_id: event.customerId, amount_minor: event.amountMinor, occurred_at: event.occurredAt, device_id: event.deviceId }));
     try {
@@ -22,8 +23,8 @@ export async function syncPendingEvents() {
         }
       });
     } catch (error) {
-      failed = pending.length;
-      await db.outbox.bulkPut(pending.map((item) => ({ ...item, attempts: item.attempts + 1, lastError: error instanceof Error ? error.message : "Network unavailable" })));
+      failed = ledgerPending.length;
+      await db.outbox.bulkPut(ledgerPending.map((item) => ({ ...item, attempts: item.attempts + 1, lastError: error instanceof Error ? error.message : "Network unavailable" })));
     }
   }
   try {

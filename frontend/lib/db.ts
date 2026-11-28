@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { Customer, LedgerEvent, OutboxItem, StoreProfile, SyncMetadata } from "./types";
+import type { Customer, LedgerEvent, OutboxItem, Product, StockMovement, StoreProfile, SyncMetadata } from "./types";
 
 class KhataDB extends Dexie {
   customers!: Table<Customer, string>;
@@ -7,9 +7,11 @@ class KhataDB extends Dexie {
   outbox!: Table<OutboxItem, string>;
   syncMetadata!: Table<SyncMetadata, string>;
   stores!: Table<StoreProfile, string>;
+  products!: Table<Product, string>;
+  stockMovements!: Table<StockMovement, string>;
   constructor() {
     super("tamil-digital-khata");
-    this.version(1).stores({ customers: "id, storeId, name", ledgerTransactions: "id, storeId, customerId, occurredAt, syncState", outbox: "id, eventId, createdAt", syncMetadata: "id", stores: "id" });
+    this.version(1).stores({ customers: "id, storeId, name", ledgerTransactions: "id, storeId, customerId, occurredAt, syncState", outbox: "id, eventId, createdAt", syncMetadata: "id", stores: "id", products: "id, storeId, category, name", stockMovements: "id, storeId, productId, occurredAt, syncState" });
   }
 }
 
@@ -52,6 +54,30 @@ export async function saveStoreProfile(input: Pick<StoreProfile, "name" | "owner
 
 export async function archiveCustomer(customerId: string) {
   await db.customers.update(customerId, { archivedAt: new Date().toISOString() });
+}
+
+export function stockFor(movements: StockMovement[], productId?: string) {
+  return movements.filter((movement) => !productId || movement.productId === productId).reduce((total, movement) => {
+    const positive = movement.type === "OPENING" || movement.type === "STOCK_IN" || movement.type === "ADJUSTMENT";
+    return total + (positive ? movement.quantity : -movement.quantity);
+  }, 0);
+}
+
+export async function createProduct(input: Pick<Product, "name" | "tamilName" | "category" | "unit" | "sellingPriceMinor" | "costPriceMinor" | "stockThreshold"> & { openingStock?: number }) {
+  const now = new Date().toISOString();
+  const product: Product = { id: crypto.randomUUID(), storeId: DEMO_STORE_ID, ...input, createdAt: now };
+  const movement: StockMovement | undefined = input.openingStock && input.openingStock > 0 ? { id: crypto.randomUUID(), storeId: DEMO_STORE_ID, productId: product.id, type: "OPENING", quantity: input.openingStock, unit: input.unit, occurredAt: now, deviceId: DEVICE_ID, syncState: "PENDING" } : undefined;
+  await db.transaction("rw", db.products, db.stockMovements, db.outbox, async () => {
+    await db.products.add(product);
+    if (movement) { await db.stockMovements.add(movement); await db.outbox.add({ id: crypto.randomUUID(), eventId: movement.id, eventType: "inventory", attempts: 0, createdAt: now }); }
+  });
+  return product;
+}
+
+export async function addStockMovement(input: Pick<StockMovement, "productId" | "type" | "quantity" | "unit" | "note">) {
+  const movement: StockMovement = { ...input, id: crypto.randomUUID(), storeId: DEMO_STORE_ID, occurredAt: new Date().toISOString(), deviceId: DEVICE_ID, syncState: "PENDING" };
+  await db.transaction("rw", db.stockMovements, db.outbox, async () => { await db.stockMovements.add(movement); await db.outbox.add({ id: crypto.randomUUID(), eventId: movement.id, eventType: "inventory", attempts: 0, createdAt: movement.occurredAt }); });
+  return movement;
 }
 
 export async function addLedgerEvent(input: Pick<LedgerEvent, "customerId" | "type" | "amountMinor" | "note" | "occurredAt">) {
