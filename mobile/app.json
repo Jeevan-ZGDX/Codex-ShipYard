@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "கணக்கு",
+    "slug": "tamil-digital-khata",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": { "backgroundColor": "#f7f4ed" },
+    "android": { "package": "com.tamildigitalkhata.app", "adaptiveIcon": { "backgroundColor": "#123f32" } },
+    "ios": { "bundleIdentifier": "com.tamildigitalkhata.app" }
+  }
+}
