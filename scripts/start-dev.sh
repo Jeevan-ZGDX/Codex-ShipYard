@@ -8,10 +8,9 @@ cd "$(dirname "$0")/.."
 LOCAL_IP=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{print $7}' || hostname -I 2>/dev/null | awk '{print $1}' || echo "127.0.0.1")
 
 echo "========================================================"
-echo " Tamil Digital Khata — Local Mobile & Web Development"
+echo " Tamil Digital Khata — Local Web Development"
 echo "========================================================"
 echo "💻 PC / Localhost:    http://localhost:3000"
-echo "📱 Mobile (Same WiFi): http://${LOCAL_IP}:3000"
 echo "⚙️ Backend API:       http://${LOCAL_IP}:8000/docs"
 echo "========================================================"
 echo ""

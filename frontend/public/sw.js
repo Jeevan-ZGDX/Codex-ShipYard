@@ -1,10 +1,11 @@
-const CACHE_NAME = 'khata-shell-v2';
+const CACHE_NAME = 'khata-shell-v3';
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/icons/icon.svg'
+  '/icons/icon.svg',
+  '/fonts/NotoSansTamil-Regular.ttf'
 ];
 
 self.addEventListener('install', (event) => {

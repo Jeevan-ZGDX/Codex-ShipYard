@@ -11,3 +11,6 @@ coverage/
 dist/
 build/
 .DS_Store
+*firebase-adminsdk*.json
+firebase-service-account.json
+*.db

@@ -2,13 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face { font-family: "Noto Sans Tamil Local"; src: url("/fonts/NotoSansTamil-Regular.ttf") format("truetype"); font-display: swap; }
 :root { --paper: #f7f4ed; --forest: #123f32; --emerald: #3f7d68; --ink: #252a28; --muted: #69716d; --line: #e4e1d8; --peach: #f2d9cb; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: Arial, "Noto Sans Tamil", sans-serif; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: Arial, "Noto Sans Tamil Local", "Noto Sans Tamil", sans-serif; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 .app-shell { min-height: 100vh; background: var(--paper); }
 .topbar { background: var(--forest); color: white; }
+.global-search-wrap { position: relative; margin-top: 16px; }
+.global-search { width: 100%; border: 0; border-radius: 13px; padding: 0 44px 0 15px; background: rgba(255,255,255,.98); color: var(--ink); }
+.global-search::placeholder { color: var(--muted); }
+.search-icon { position: absolute; right: 15px; top: 9px; color: var(--muted); font-size: 24px; pointer-events: none; }
+.global-search-results { position: absolute; left: 0; right: 0; top: 50px; z-index: 8; padding: 12px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 30px rgba(18,63,50,.18); }
+.search-result { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; border-bottom: 1px solid var(--line); background: white; color: var(--ink); text-align: left; }
+.search-result:last-child { border-bottom: 0; }
+.search-result small, .search-empty { color: var(--muted); }
+.search-empty { padding: 12px 0 3px; }
+.pin-lock { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(18,63,50,.72); backdrop-filter: blur(4px); }
+.pin-card { width: min(100%, 360px); padding: 24px; display: grid; gap: 16px; }
+.pin-card h2 { margin: 0; font-size: 20px; color: var(--forest); }
+.pin-card input { width: 100%; min-width: 0; letter-spacing: 4px; font-size: 18px; }
+.pin-unlock-btn { width: 100%; border: 0; border-radius: 12px; background: var(--forest); color: white; font-weight: 700; }
+.toast-banner { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 40; min-width: 240px; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 999px; color: white; font-size: 14px; font-weight: 600; text-align: center; box-shadow: 0 12px 28px rgba(18,63,50,.28); animation: fade .2s ease-out; }
+.toast-success { background: var(--forest); }
+.toast-error { background: #b42318; }
+.toast-info { background: var(--ink); }
 .content { max-width: 1180px; margin: 0 auto; padding: 24px 20px 100px; }
 .card { background: white; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 8px 26px rgba(18,63,50,.06); }
 .touch { min-height: 44px; }
@@ -36,9 +55,11 @@ button { cursor: pointer; }
 .section-heading h2 { margin: 0; font-size: 21px; }
 .search-input { width: min(280px, 100%); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
 .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.product-card { background: white; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.product-card { position: relative; background: white; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .product-card.is-low { border-color: #e8b49e; }
-.product-main { width: 100%; min-height: 92px; border: 0; background: white; display: flex; align-items: center; gap: 11px; padding: 14px; text-align: left; }
+.product-main { width: 100%; min-height: 92px; border: 0; background: white; display: flex; align-items: center; gap: 11px; padding: 16px 44px 14px 14px; text-align: left; }
+.product-remove { position: absolute; top: 8px; right: 8px; z-index: 2; width: 28px; height: 28px; border: 1.5px solid #e58f85; border-radius: 999px; background: #fdecea; color: #b42318; font-weight: 800; font-size: 16px; line-height: 1; display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(180, 35, 24, 0.16); }
+.product-remove:hover { background: #b42318; color: white; border-color: #b42318; }
 .product-icon { width: 44px; height: 44px; border-radius: 13px; background: #f7f4ed; display: grid; place-items: center; font-size: 22px; flex: 0 0 auto; }
 .product-copy { display: grid; gap: 4px; flex: 1; min-width: 0; }
 .product-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -66,7 +87,7 @@ button { cursor: pointer; }
 .stock-out-button { background: var(--peach); color: var(--forest); }
 .damage-button { background: white; border: 1px solid var(--line); color: #a45139; }
 label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
-input, select { border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: white; color: var(--ink); outline: none; }
+input, select { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: white; color: var(--ink); outline: none; }
 input:focus, select:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(63,125,104,.15); }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(242,217,203,.95); outline-offset: 2px; }
 .fade-in { animation: fade .25s ease-out; }
