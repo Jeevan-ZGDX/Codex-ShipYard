@@ -3,7 +3,12 @@ from functools import lru_cache
 
 from fastapi import HTTPException, status
 
-from .config import FIREBASE_CREDENTIALS_JSON, FIREBASE_CREDENTIALS_PATH, FIREBASE_PROJECT_ID
+from .config import (
+    FIREBASE_CREDENTIALS_JSON,
+    FIREBASE_CREDENTIALS_PATH,
+    FIREBASE_PROJECT_ID,
+    STORAGE_BACKEND,
+)
 
 
 @lru_cache(maxsize=1)
@@ -11,6 +16,7 @@ def get_firebase_app():
     try:
         import firebase_admin
         from firebase_admin import credentials
+        from google.auth.credentials import AnonymousCredentials
     except ImportError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -28,6 +34,9 @@ def get_firebase_app():
         cred = credentials.Certificate(FIREBASE_CREDENTIALS_PATH)
         return firebase_admin.initialize_app(cred, options=options)
     if FIREBASE_PROJECT_ID:
+        if STORAGE_BACKEND == "sqlalchemy":
+            # ID token verification uses Firebase's public signing certificates.
+            return firebase_admin.initialize_app(AnonymousCredentials(), options=options)
         return firebase_admin.initialize_app(options=options)
     raise HTTPException(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
